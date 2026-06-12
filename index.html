@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI副業テーマ診断ツール</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --line: #e5e7eb;
+      --main: #2563eb;
+      --main2: #7c3aed;
+      --soft: #eef2ff;
+      --good: #16a34a;
+      --warn: #f59e0b;
+      --bad: #ef4444;
+      --shadow: 0 18px 45px rgba(15, 23, 42, 0.10);
+      --radius: 22px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(37, 99, 235, 0.16), transparent 30%),
+        radial-gradient(circle at top right, rgba(124, 58, 237, 0.14), transparent 30%),
+        var(--bg);
+      min-height: 100vh;
+    }
+
+    .wrap {
+      width: min(1100px, 94vw);
+      margin: 0 auto;
+      padding: 36px 0 56px;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 24px;
+      align-items: stretch;
+      margin-bottom: 24px;
+    }
+
+    .hero-card, .panel, .result-card {
+      background: rgba(255,255,255,0.92);
+      border: 1px solid rgba(255,255,255,0.75);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+    }
+
+    .hero-card {
+      padding: 34px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-card::after {
+      content: "";
+      position: absolute;
+      width: 180px;
+      height: 180px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(37,99,235,.18), rgba(124,58,237,.12));
+      right: -55px;
+      bottom: -55px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: var(--soft);
+      color: #3730a3;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      margin: 0 0 12px;
+      font-size: clamp(28px, 4vw, 46px);
+      line-height: 1.12;
+      letter-spacing: -0.04em;
+    }
+
+    .lead {
+      color: var(--muted);
+      line-height: 1.8;
+      margin: 0;
+      font-size: 16px;
+    }
+
+    .mini-card {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .mini-title {
+      font-size: 16px;
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+
+    .mini-list {
+      display: grid;
+      gap: 10px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .mini-list li {
+      display: flex;
+      gap: 8px;
+    }
+
+    .mini-list li::before {
+      content: "✓";
+      color: var(--main);
+      font-weight: 900;
+    }
+
+    .panel {
+      padding: 26px;
+      margin-bottom: 24px;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 22px;
+      letter-spacing: -0.02em;
+    }
+
+    .step {
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .field {
+      display: grid;
+      gap: 8px;
+    }
+
+    label {
+      font-weight: 800;
+      font-size: 14px;
+    }
+
+    .hint {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--text);
+      border-radius: 14px;
+      padding: 13px 14px;
+      font-size: 15px;
+      outline: none;
+      transition: 0.2s;
+    }
+
+    textarea {
+      min-height: 98px;
+      resize: vertical;
+      line-height: 1.7;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: rgba(37,99,235,.65);
+      box-shadow: 0 0 0 4px rgba(37,99,235,.12);
+    }
+
+    .checks {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .check {
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      gap: 9px;
+      align-items: flex-start;
+      cursor: pointer;
+      user-select: none;
+      transition: .2s;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .check:hover {
+      border-color: rgba(37,99,235,.5);
+      transform: translateY(-1px);
+    }
+
+    .check input {
+      width: auto;
+      margin-top: 3px;
+      accent-color: var(--main);
+    }
+
+    .full {
+      grid-column: 1 / -1;
+    }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 22px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 14px;
+      padding: 13px 18px;
+      font-weight: 900;
+      font-size: 15px;
+      cursor: pointer;
+      transition: .2s;
+    }
+
+    .primary {
+      background: linear-gradient(135deg, var(--main), var(--main2));
+      color: #fff;
+      box-shadow: 0 14px 28px rgba(37,99,235,.24);
+    }
+
+    .primary:hover {
+      transform: translateY(-2px);
+    }
+
+    .secondary {
+      background: #eef2ff;
+      color: #3730a3;
+    }
+
+    .ghost {
+      background: #fff;
+      color: var(--muted);
+      border: 1px solid var(--line);
+    }
+
+    .result {
+      display: none;
+      margin-top: 24px;
+    }
+
+    .result.show {
+      display: block;
+    }
+
+    .result-card {
+      overflow: hidden;
+    }
+
+    .result-head {
+      padding: 28px;
+      color: #fff;
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
+      position: relative;
+    }
+
+    .result-head::after {
+      content: "";
+      position: absolute;
+      right: -40px;
+      top: -50px;
+      width: 180px;
+      height: 180px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.16);
+    }
+
+    .result-label {
+      font-size: 13px;
+      font-weight: 900;
+      opacity: .9;
+      margin-bottom: 8px;
+    }
+
+    .result-title {
+      font-size: clamp(26px, 4vw, 42px);
+      line-height: 1.15;
+      margin: 0 0 10px;
+      letter-spacing: -0.04em;
+    }
+
+    .result-desc {
+      margin: 0;
+      line-height: 1.75;
+      opacity: .94;
+    }
+
+    .result-body {
+      padding: 28px;
+      display: grid;
+      gap: 20px;
+    }
+
+    .score-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0,1fr));
+      gap: 12px;
+    }
+
+    .score {
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 16px;
+    }
+
+    .score-name {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .score-value {
+      font-size: 26px;
+      font-weight: 950;
+      letter-spacing: -0.04em;
+    }
+
+    .bar {
+      height: 8px;
+      background: #e5e7eb;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+
+    .bar span {
+      display: block;
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--main), var(--main2));
+      border-radius: 999px;
+      transition: width .6s ease;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0,1fr));
+      gap: 14px;
+    }
+
+    .info {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 18px;
+    }
+
+    .info h3 {
+      margin: 0 0 10px;
+      font-size: 16px;
+    }
+
+    .info ul {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--muted);
+      line-height: 1.8;
+      font-size: 14px;
+    }
+
+    .roadmap {
+      counter-reset: item;
+      display: grid;
+      gap: 10px;
+    }
+
+    .road {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 14px;
+    }
+
+    .road::before {
+      counter-increment: item;
+      content: counter(item);
+      width: 28px;
+      height: 28px;
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+      border-radius: 999px;
+      background: #eef2ff;
+      color: #3730a3;
+      font-weight: 950;
+      font-size: 13px;
+    }
+
+    .road b {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 14px;
+    }
+
+    .road span {
+      display: block;
+      color: var(--muted);
+      line-height: 1.6;
+      font-size: 13px;
+    }
+
+    .copy-box {
+      border: 1px dashed rgba(37,99,235,.45);
+      background: #f8faff;
+      border-radius: 18px;
+      padding: 16px;
+      white-space: pre-wrap;
+      line-height: 1.8;
+      color: #334155;
+      font-size: 14px;
+    }
+
+    .footer-note {
+      color: var(--muted);
+      text-align: center;
+      font-size: 12px;
+      margin-top: 26px;
+      line-height: 1.7;
+    }
+
+    @media (max-width: 820px) {
+      .hero, .grid, .cards, .score-row {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-card, .panel, .result-head, .result-body {
+        padding: 22px;
+      }
+
+      .checks {
+        grid-template-columns: 1fr;
+      }
+
+      .wrap {
+        padding-top: 20px;
+      }
+    }
+
+    @media print {
+      body {
+        background: #fff;
+      }
+      .panel, .hero, .actions, .footer-note {
+        display: none !important;
+      }
+      .result {
+        display: block !important;
+      }
+      .result-card {
+        box-shadow: none;
+        border: 1px solid #ddd;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <section class="hero">
+      <div class="hero-card">
+        <div class="badge">🤖 AI副業テーマ診断</div>
+        <h1>あなたに合う<br>AI副業テーマを診断</h1>
+        <p class="lead">
+          得意なこと・作れるもの・使える時間を入力すると、note記事、GPTs販売、HTMLツール販売につながるテーマを提案します。
+          初心者でも「まず何を作るか」が決めやすくなる診断ツールです。
+        </p>
+      </div>
+      <div class="hero-card mini-card">
+        <div class="mini-title">この診断で分かること</div>
+        <ul class="mini-list">
+          <li>向いているAI副業ジャンル</li>
+          <li>最初に作るべき商品案</li>
+          <li>Xで発信しやすい切り口</li>
+          <li>7日間の行動ロードマップ</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="section-title">
+        <h2>診断フォーム</h2>
+        <div class="step">入力時間：1〜2分</div>
+      </div>
+
+      <div class="grid">
+        <div class="field">
+          <label for="level">AI活用レベル</label>
+          <select id="level">
+            <option value="beginner">初心者：ChatGPTを少し使える</option>
+            <option value="maker">初級者：GPTsや簡単なツールを作れる</option>
+            <option value="builder">中級者：HTML/CSS/JSで形にできる</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="time">1週間に使える作業時間</label>
+          <select id="time">
+            <option value="short">1〜3時間</option>
+            <option value="middle">4〜7時間</option>
+            <option value="long">8時間以上</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="goal">一番近い目的</label>
+          <select id="goal">
+            <option value="note">note記事を販売したい</option>
+            <option value="gpts">GPTs・プロンプトを販売したい</option>
+            <option value="tool">HTMLツールを販売したい</option>
+            <option value="service">制作代行や運用代行につなげたい</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="customer">届けたい相手</label>
+          <select id="customer">
+            <option value="beginner">AI副業初心者</option>
+            <option value="creator">X発信者・note販売者</option>
+            <option value="smallbiz">個人事業主・店舗</option>
+            <option value="worker">副業ワーカー・案件応募者</option>
+          </select>
+        </div>
+
+        <div class="field full">
+          <label>できること・興味があること</label>
+          <div class="checks">
+            <label class="check"><input type="checkbox" value="writing"> note記事・文章作成</label>
+            <label class="check"><input type="checkbox" value="xpost"> X投稿・発信設計</label>
+            <label class="check"><input type="checkbox" value="gpts"> GPTs作成・プロンプト設計</label>
+            <label class="check"><input type="checkbox" value="html"> HTMLアプリ・診断ツール作成</label>
+            <label class="check"><input type="checkbox" value="line"> LINE公式・Lステップ</label>
+            <label class="check"><input type="checkbox" value="work"> 案件応募・提案文作成</label>
+          </div>
+        </div>
+
+        <div class="field full">
+          <label for="worry">今いちばん困っていること</label>
+          <textarea id="worry" placeholder="例：何を作れば売れるか分からない。Xで何を発信すればいいか迷う。note記事のテーマが決まらない。"></textarea>
+          <div class="hint">空欄でも診断できますが、入力すると結果文に反映されます。</div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="primary" onclick="diagnose()">診断する</button>
+        <button class="secondary" onclick="fillSample()">サンプル入力</button>
+        <button class="ghost" onclick="resetForm()">リセット</button>
+      </div>
+    </section>
+
+    <section id="result" class="result">
+      <div class="result-card" id="captureArea">
+        <div class="result-head">
+          <div class="result-label">診断結果</div>
+          <h2 class="result-title" id="resultTitle">---</h2>
+          <p class="result-desc" id="resultDesc">---</p>
+        </div>
+
+        <div class="result-body">
+          <div class="score-row">
+            <div class="score">
+              <div class="score-name">作りやすさ</div>
+              <div class="score-value" id="scoreEasy">0</div>
+              <div class="bar"><span id="barEasy"></span></div>
+            </div>
+            <div class="score">
+              <div class="score-name">売りやすさ</div>
+              <div class="score-value" id="scoreSell">0</div>
+              <div class="bar"><span id="barSell"></span></div>
+            </div>
+            <div class="score">
+              <div class="score-name">発信しやすさ</div>
+              <div class="score-value" id="scorePost">0</div>
+              <div class="bar"><span id="barPost"></span></div>
+            </div>
+            <div class="score">
+              <div class="score-name">継続しやすさ</div>
+              <div class="score-value" id="scoreKeep">0</div>
+              <div class="bar"><span id="barKeep"></span></div>
+            </div>
+          </div>
+
+          <div class="cards">
+            <div class="info">
+              <h3>最初に作る商品案</h3>
+              <ul id="productIdeas"></ul>
+            </div>
+            <div class="info">
+              <h3>X発信の切り口</h3>
+              <ul id="postIdeas"></ul>
+            </div>
+          </div>
+
+          <div class="info">
+            <h3>7日間ロードマップ</h3>
+            <div class="roadmap" id="roadmap"></div>
+          </div>
+
+          <div class="info">
+            <h3>そのまま投稿できるX文</h3>
+            <div class="copy-box" id="xCopy"></div>
+          </div>
+
+          <div class="actions">
+            <button class="primary" onclick="copyResult()">結果をコピー</button>
+            <button class="secondary" onclick="window.print()">PDF保存/印刷</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <p class="footer-note">
+      ※このツールはAI副業の方向性を決めるための簡易診断です。結果は、発信・商品作成・note販売のたたき台として活用してください。
+    </p>
+  </main>
+
+  <script>
+    const types = {
+      content: {
+        title: "note・教材型クリエイタータイプ",
+        desc: "あなたは、学んだことや手順を分かりやすく整理して販売する方向が向いています。まずは完璧なツールより、初心者が迷いやすいテーマを記事・テンプレ・チェックリストにするのがおすすめです。",
+        scores: [90, 84, 88, 82],
+        products: [
+          "AI副業の始め方ロードマップnote",
+          "note記事構成テンプレート集",
+          "初心者向けGPTs作成チェックリスト"
+        ],
+        posts: [
+          "自分がつまずいたことを1投稿1テーマで発信",
+          "作ったテンプレの一部をスクショで見せる",
+          "無料配布→感想募集→有料note化の流れを作る"
+        ],
+        roadmap: [
+          ["テーマを1つ決める", "AI副業初心者が最初に困ることを1つ選ぶ。"],
+          ["悩みを10個書き出す", "検索・X・自分の経験から、読者の悩みを集める。"],
+          ["note見出しを作る", "共感→問題提起→解決策→具体例→行動の順で作る。"],
+          ["テンプレを1つ作る", "記事だけでなく、コピペして使える特典を用意する。"],
+          ["Xで制作過程を出す", "完成前から投稿して、反応がある言葉を探す。"],
+          ["無料版を配る", "一部を無料配布して、使った人の声を集める。"],
+          ["有料版に整える", "解説・事例・テンプレを増やして販売する。"]
+        ]
+      },
+      gpts: {
+        title: "GPTs・プロンプト販売タイプ",
+        desc: "あなたは、作業をラクにする会話型ツールを作る方向が向いています。GPTs単体ではなく、使い方note・入力例・改善例までセットにすると販売しやすくなります。",
+        scores: [86, 82, 90, 84],
+        products: [
+          "note記事作成GPT",
+          "X投稿作成GPT",
+          "案件文から提案文を作るGPT"
+        ],
+        posts: [
+          "GPTsを作る前後の比較を見せる",
+          "プロンプトの失敗例と改善例を投稿する",
+          "使える入力文テンプレを一部公開する"
+        ],
+        roadmap: [
+          ["作業を1つ選ぶ", "記事作成、投稿作成、提案文作成など1用途に絞る。"],
+          ["理想の出力を決める", "どんな答えが出れば便利かを先に書く。"],
+          ["GPTsの指示を作る", "役割、入力項目、出力形式、禁止事項を設定する。"],
+          ["テスト文で検証する", "3パターン以上の入力で結果のズレを確認する。"],
+          ["使い方noteを書く", "誰向けか、何が楽になるか、入力例を書く。"],
+          ["Xで実演する", "実際の出力画面をスクショで見せる。"],
+          ["テンプレ付きで販売", "GPTs本体＋入力テンプレ＋活用例で商品化する。"]
+        ]
+      },
+      tool: {
+        title: "HTMLミニツール販売タイプ",
+        desc: "あなたは、入力フォーム型の小さなツールを作って販売する方向が向いています。診断ツール、構成メーカー、チェックリスト生成など、結果が見えるものから作ると反応を取りやすいです。",
+        scores: [80, 86, 92, 78],
+        products: [
+          "AI副業テーマ診断ツール",
+          "note記事構成メーカー",
+          "X投稿アイデア生成ツール"
+        ],
+        posts: [
+          "画面のスクショを見せて『欲しい人いますか？』と聞く",
+          "完成までの改善過程を投稿する",
+          "無料版と有料版の違いを分かりやすく出す"
+        ],
+        roadmap: [
+          ["1画面で使えるテーマを選ぶ", "入力→診断結果のようにシンプルな流れにする。"],
+          ["入力項目を5個以内に絞る", "使う人が迷わないように、質問を少なくする。"],
+          ["診断結果を3タイプ作る", "結果が分かれるとスクショ投稿されやすい。"],
+          ["HTMLで形にする", "まずは1ファイルで動く状態を作る。"],
+          ["デザインを整える", "スマホ表示とスクショ映えを重視する。"],
+          ["Xで反応を見る", "無料公開・先行配布で感想を集める。"],
+          ["noteで販売する", "ツール本体＋使い方＋改善ロードマップをセットにする。"]
+        ]
+      },
+      service: {
+        title: "案件獲得・制作代行タイプ",
+        desc: "あなたは、自分で商品を売るだけでなく、相手の課題を見つけて提案する方向も向いています。CloudWorks案件判断、LINE導線診断、提案文作成ツールが相性抜群です。",
+        scores: [76, 88, 80, 86],
+        products: [
+          "CloudWorks案件判断ツール",
+          "LINE導線診断ツール",
+          "提案文作成テンプレート"
+        ],
+        posts: [
+          "案件文をどう読み解くかを発信する",
+          "LINEで改善できる課題例を投稿する",
+          "提案前チェックリストを無料配布する"
+        ],
+        roadmap: [
+          ["狙う案件ジャンルを決める", "LINE、AI活用、業務効率化などに絞る。"],
+          ["案件文の見るポイントを整理", "表面的な依頼と本当の課題を分ける。"],
+          ["判断ツールを作る", "応募すべきか、提案内容、注意点を出す形にする。"],
+          ["提案文テンプレを作る", "共感、課題整理、改善案、実績補足の型を作る。"],
+          ["架空案件で投稿する", "この案件ならこう提案する、という発信をする。"],
+          ["無料診断を募集する", "実績作りとして数件だけ受ける。"],
+          ["制作代行メニュー化", "診断、設計、構築、改善のメニューにする。"]
+        ]
+      }
+    };
+
+    function selectedValues() {
+      return Array.from(document.querySelectorAll('.check input:checked')).map(i => i.value);
+    }
+
+    function decideType() {
+      const level = document.getElementById('level').value;
+      const goal = document.getElementById('goal').value;
+      const customer = document.getElementById('customer').value;
+      const checks = selectedValues();
+
+      let score = { content: 0, gpts: 0, tool: 0, service: 0 };
+
+      if (goal === 'note') score.content += 5;
+      if (goal === 'gpts') score.gpts += 5;
+      if (goal === 'tool') score.tool += 5;
+      if (goal === 'service') score.service += 5;
+
+      if (customer === 'beginner') { score.content += 3; score.tool += 2; }
+      if (customer === 'creator') { score.content += 3; score.gpts += 2; score.tool += 2; }
+      if (customer === 'smallbiz') { score.service += 3; score.tool += 2; }
+      if (customer === 'worker') { score.service += 3; score.gpts += 2; }
+
+      if (checks.includes('writing')) score.content += 4;
+      if (checks.includes('xpost')) { score.content += 2; score.gpts += 2; }
+      if (checks.includes('gpts')) score.gpts += 4;
+      if (checks.includes('html')) score.tool += 5;
+      if (checks.includes('line')) score.service += 4;
+      if (checks.includes('work')) score.service += 4;
+
+      if (level === 'beginner') score.content += 2;
+      if (level === 'maker') { score.gpts += 2; score.tool += 2; }
+      if (level === 'builder') score.tool += 4;
+
+      return Object.entries(score).sort((a,b) => b[1] - a[1])[0][0];
+    }
+
+    function diagnose() {
+      const key = decideType();
+      const data = types[key];
+      const worry = document.getElementById('worry').value.trim();
+
+      document.getElementById('resultTitle').textContent = data.title;
+      document.getElementById('resultDesc').textContent = worry
+        ? data.desc + " 今の悩みは「" + worry + "」なので、まずは小さく作ってXで反応を見る形が合っています。"
+        : data.desc;
+
+      const ids = [
+        ['scoreEasy', 'barEasy', data.scores[0]],
+        ['scoreSell', 'barSell', data.scores[1]],
+        ['scorePost', 'barPost', data.scores[2]],
+        ['scoreKeep', 'barKeep', data.scores[3]]
+      ];
+
+      ids.forEach(([scoreId, barId, value]) => {
+        document.getElementById(scoreId).textContent = value;
+        setTimeout(() => {
+          document.getElementById(barId).style.width = value + "%";
+        }, 100);
+      });
+
+      renderList('productIdeas', data.products);
+      renderList('postIdeas', data.posts);
+
+      const roadmap = document.getElementById('roadmap');
+      roadmap.innerHTML = "";
+      data.roadmap.forEach(([title, text]) => {
+        const div = document.createElement('div');
+        div.className = 'road';
+        div.innerHTML = '<div><b>' + escapeHtml(title) + '</b><span>' + escapeHtml(text) + '</span></div>';
+        roadmap.appendChild(div);
+      });
+
+      document.getElementById('xCopy').textContent = makeXCopy(data, key);
+      document.getElementById('result').classList.add('show');
+      document.getElementById('result').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function renderList(id, arr) {
+      const ul = document.getElementById(id);
+      ul.innerHTML = "";
+      arr.forEach(text => {
+        const li = document.createElement('li');
+        li.textContent = text;
+        ul.appendChild(li);
+      });
+    }
+
+    function makeXCopy(data, key) {
+      const product = data.products[0];
+      const typeName = data.title.replace("タイプ", "");
+      return `AI副業テーマ診断をしてみたら、私は「${typeName}」でした。
+
+まず作るなら、
+・${data.products[0]}
+・${data.products[1]}
+・${data.products[2]}
+
+あたりが良さそう。
+
+まずは「${product}」を小さく作って、
+Xで制作過程を出しながら改善していきます。
+
+AI副業は、いきなり大きく作るより
+“小さく作って反応を見る”のが良さそうです。`;
+    }
+
+    function copyResult() {
+      const text = [
+        "【AI副業テーマ診断結果】",
+        document.getElementById('resultTitle').textContent,
+        "",
+        document.getElementById('resultDesc').textContent,
+        "",
+        "作りやすさ：" + document.getElementById('scoreEasy').textContent,
+        "売りやすさ：" + document.getElementById('scoreSell').textContent,
+        "発信しやすさ：" + document.getElementById('scorePost').textContent,
+        "継続しやすさ：" + document.getElementById('scoreKeep').textContent,
+        "",
+        "【X投稿文】",
+        document.getElementById('xCopy').textContent
+      ].join("\n");
+
+      navigator.clipboard.writeText(text).then(() => {
+        alert("診断結果をコピーしました。");
+      }).catch(() => {
+        alert("コピーできませんでした。手動で選択してコピーしてください。");
+      });
+    }
+
+    function fillSample() {
+      document.getElementById('level').value = 'maker';
+      document.getElementById('time').value = 'middle';
+      document.getElementById('goal').value = 'tool';
+      document.getElementById('customer').value = 'beginner';
+      document.querySelectorAll('.check input').forEach(i => i.checked = false);
+      ['gpts', 'html', 'writing', 'xpost'].forEach(v => {
+        const el = document.querySelector('.check input[value="' + v + '"]');
+        if (el) el.checked = true;
+      });
+      document.getElementById('worry').value = '何を作れば売れるか分からない。Xで発信しながら、noteやツール販売につなげたい。';
+    }
+
+    function resetForm() {
+      document.getElementById('level').value = 'beginner';
+      document.getElementById('time').value = 'short';
+      document.getElementById('goal').value = 'note';
+      document.getElementById('customer').value = 'beginner';
+      document.getElementById('worry').value = '';
+      document.querySelectorAll('.check input').forEach(i => i.checked = false);
+      document.getElementById('result').classList.remove('show');
+      ['barEasy','barSell','barPost','barKeep'].forEach(id => document.getElementById(id).style.width = '0%');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, s => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#039;'
+      }[s]));
+    }
+  </script>
+</body>
+</html>
